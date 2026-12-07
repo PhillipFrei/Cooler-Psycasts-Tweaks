@@ -1,0 +1,57 @@
+name: Build Cooler Psycasts Tweaks (RimWorld 1.7)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build17:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Validate XML syntax
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path "1.6" -Recurse -Filter "*.xml" | ForEach-Object {
+            $null = [xml](Get-Content -Raw $_.FullName)
+            Write-Host "Valid XML:" $_.FullName
+          }
+          $null = [xml](Get-Content -Raw "About/About.xml")
+      - name: Restore RimWorld 1.7 references
+        run: dotnet restore "1.7/Source/CoolerPsycastsTweaks.csproj"
+      - name: Compile RimWorld 1.7 DLL
+        run: dotnet build "1.7/Source/CoolerPsycastsTweaks.csproj" --configuration Release --no-restore
+      - name: Build RimWorld 1.6 DLL for multi-version replacement
+        run: dotnet build "1.6/Source/CoolerPsycastsTweaks.csproj" --configuration Release
+      - name: Package installable mod with unchanged folder name
+        shell: pwsh
+        run: |
+          $mod = "publish/CoolerPsycastsTweaks"
+          New-Item -ItemType Directory -Force -Path "$mod/1.6/Assemblies" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$mod/1.7/Assemblies" | Out-Null
+          Copy-Item -Recurse "About" "$mod/About"
+          Copy-Item "1.6/Assemblies/CoolerPsycastsTweaks.dll" "$mod/1.6/Assemblies/"
+          Copy-Item "1.7/Assemblies/CoolerPsycastsTweaks.dll" "$mod/1.7/Assemblies/"
+          foreach ($folder in @("Defs", "Patches", "Textures")) {
+            $path = "1.6/$folder"
+            if (Test-Path $path) {
+              Copy-Item -Recurse $path "$mod/1.6/$folder"
+              Copy-Item -Recurse $path "$mod/1.7/$folder"
+            }
+          }
+          Compress-Archive -Path "$mod" -DestinationPath "CoolerPsycastsTweaks-RW1.7.zip" -Force
+      - name: Upload compiled mod ZIP
+        uses: actions/upload-artifact@v6
+        with:
+          name: CoolerPsycastsTweaks-RW1.7
+          path: CoolerPsycastsTweaks-RW1.7.zip
+          if-no-files-found: error

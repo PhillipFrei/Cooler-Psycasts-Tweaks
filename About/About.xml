@@ -5,6 +5,7 @@
   <packageId>local.coolerpsycasts.tweaks</packageId>
   <supportedVersions>
     <li>1.6</li>
+    <li>1.7</li>
   </supportedVersions>
   <description>Separate patch and expansion for Cooler Psycasts. Changes and additional psycasts are developed here.</description>
   <modDependencies>
