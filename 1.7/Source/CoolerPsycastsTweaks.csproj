@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>CoolerPsycastsTweaks</AssemblyName>
+    <RootNamespace>CoolerPsycastsTweaks</RootNamespace>
+    <OutputType>Library</OutputType>
+    <OutputPath>../Assemblies/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../1.6/Source/*.cs" />
+    <!-- RimWorld 1.7.5028 uses .NET 10 and the Waylith/UnityStubs runtime. -->
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" PrivateAssets="all" />
+    <!-- The Harmony dependency is provided in-game by the installed Harmony 1.7 mod. -->
+    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.10" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
